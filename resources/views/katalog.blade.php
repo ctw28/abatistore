@@ -1214,7 +1214,7 @@
                                 <img :src="getImageUrl(product.image)" :alt="product.name || 'Produk Abati Store'"
                                     loading="lazy">
                                 <span class="discount-badge">
-                                    @{{ getDiscountLabel(product) }}% OFF
+                                    @{{ getDiscountLabel(product) }}
                                 </span>
                             </div>
 

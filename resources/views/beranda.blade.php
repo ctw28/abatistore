@@ -237,7 +237,7 @@
                     <img :src="getImageUrl(product.image)" :alt="product.name" loading="lazy">
 
                     <span class="discount-badge">
-                        @{{ getDiscountPercent(product) }}% OFF
+                        @{{ getDiscountLabel(product) }}% OFF
                     </span>
                 </div>
 
@@ -299,7 +299,7 @@
                     <img :src="getImageUrl(product.image)" :alt="product.name" loading="lazy">
 
                     <span class="discount-badge">
-                        @{{ getDiscountPercent(product) }}% OFF
+                        @{{ getDiscountLabel(product) }}% OFF
                     </span>
                 </div>
 
@@ -700,8 +700,8 @@
                 );
             },
 
-            getDiscountPercent(product) {
-                return window.getDiscountPercent(product);
+            getDiscountLabel(product) {
+                return window.getDiscountLabel(product);
 
             },
 

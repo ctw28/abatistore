@@ -29,17 +29,17 @@
     @include('admin.layouts.analytics')
     @endif
     <script>
-    document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function() {
 
-        let modal = new bootstrap.Modal(
-            document.getElementById('infoModal')
-        );
+            let modal = new bootstrap.Modal(
+                document.getElementById('infoModal')
+            );
 
-        setTimeout(function() {
-            modal.show();
-        }, 1000);
+            setTimeout(function() {
+                modal.show();
+            }, 1000);
 
-    });
+        });
     </script>
 </head>
 
@@ -284,7 +284,7 @@
                             <!-- BADGE -->
                             <div style="position:absolute; top:10px; right:10px; z-index:10;">
                                 <span v-if="!product.is_habis" class="badge bg-danger" style="font-size: 0.6rem;">
-                                    <!-- Diskon @{{ getDiscountPercent(product) }}% -->
+                                    <!-- Diskon @{{ getDiscountLabel(product) }}% -->
                                 </span>
                                 <span v-else class="badge bg-dark" style="font-size: 0.6rem;">
                                     Habis
@@ -615,295 +615,295 @@
     <!-- Swiper JS -->
     <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
     <script>
-    const swiper = new Swiper(".mySwiper", {
-        slidesPerView: 1,
-        spaceBetween: 20,
-        loop: false,
-        pagination: {
-            el: ".swiper-pagination",
-            clickable: true,
-        },
-        navigation: false,
-    });
+        const swiper = new Swiper(".mySwiper", {
+            slidesPerView: 1,
+            spaceBetween: 20,
+            loop: false,
+            pagination: {
+                el: ".swiper-pagination",
+                clickable: true,
+            },
+            navigation: false,
+        });
     </script>
 
     <script>
-    const {
-        createApp
-    } = Vue;
+        const {
+            createApp
+        } = Vue;
 
-    createApp({
-        data() {
-            return {
-                featuredProducts: [],
-                otherProducts: [],
-                selectedProduct: {},
+        createApp({
+            data() {
+                return {
+                    featuredProducts: [],
+                    otherProducts: [],
+                    selectedProduct: {},
 
-                // NEW
-                categories: [],
-                selectedCategory: null,
-                visibleCount: 500,
+                    // NEW
+                    categories: [],
+                    selectedCategory: null,
+                    visibleCount: 500,
 
-                activeImageIndex: 0,
-                slideInterval: null,
-                showOutOfStock: false,
-                stockFilter: 'available', // default: tampil yang ada stok
+                    activeImageIndex: 0,
+                    slideInterval: null,
+                    showOutOfStock: false,
+                    stockFilter: 'available', // default: tampil yang ada stok
 
+                }
+            },
+
+            mounted() {
+                this.fetchProducts();
+            },
+
+            computed: {
+                availableSizes() {
+                    return this.selectedProduct.stocks?.filter(
+                        item => item.stock > 0
+                    ) ?? []
+                },
+                filteredProducts() {
+                    let all = [...this.featuredProducts, ...this.otherProducts];
+
+                    // 🔥 PRIORITAS: kalau mode HABIS
+                    if (this.stockFilter === 'out') {
+                        return all.filter(p => p.is_habis);
+                    }
+
+                    // mode normal
+                    if (this.selectedCategory) {
+                        all = all.filter(p => p.category.id === this.selectedCategory);
+                    }
+
+                    // hanya tampil yang tersedia
+                    all = all.filter(p => !p.is_habis);
+
+                    return all;
+                },
+
+                visibleProducts() {
+                    return this.filteredProducts.slice(0, this.visibleCount);
+                },
+
+                allImages() {
+                    if (!this.selectedProduct) return [];
+                    const main = this.selectedProduct.image ? [this.selectedProduct.image] : [];
+                    const others = this.selectedProduct.images?.map(img => img.image) || [];
+                    return main.concat(others);
+                },
+
+                activeImage() {
+                    return this.allImages[this.activeImageIndex] || '';
+                }
+            },
+
+            methods: {
+                getDiscountLabel(product) {
+                    if (product.category?.name.toLowerCase() === 'koko' || product.category?.name.toLowerCase() ===
+                        'kurta') {
+                        return 10;
+                    }
+                    if (product.category?.name.toLowerCase() === 'celana' || product.category?.name
+                        .toLowerCase() === 'jacket') {
+                        return 10;
+                    }
+
+                    return 5;
+                },
+
+
+                getDiscountPrice(product) {
+                    // console.table(product)
+                    let diskon = this.getDiscountLabel(product);
+                    // if (product.price == 269000) {
+                    //     return 169000;
+                    // }
+                    // if (product.price == 294000) {
+                    //     return 179000;
+                    // }
+                    // if (product.price == 289000) {
+                    //     return 219000;
+                    // }
+                    // if (product.name == "Baraka Long") {
+                    //     return 179000;
+                    // }
+                    // if (product.name == "Elbara Long") {
+                    //     return 179000;
+                    // }
+                    // if (product.name == "Khura Long") {
+                    //     return 179000;
+                    // }
+
+                    // if (product.name == "Khura") {
+                    //     return 169000;
+                    // }
+
+
+                    return product.price - (product.price * diskon / 100);
+
+                },
+                changeStock(type) {
+                    this.stockFilter = type;
+                    this.selectedCategory = null; // 🔥 reset kategori
+                },
+                // 🔥 FILTER
+                changeCategory(catId) {
+                    this.stockFilter = 'available'
+                    this.selectedCategory = catId;
+                    this.visibleCount = 500; // reset load more
+                },
+
+                loadMore() {
+                    this.visibleCount += 500;
+                },
+
+                // 🔥 TRACKING
+                trackWhatsAppClick(product) {
+                    if (typeof fbq !== 'undefined') {
+                        fbq('track', 'InitiateCheckout', {
+                            content_ids: [product.id],
+                            content_name: product.name,
+                            value: product.price,
+                            currency: 'IDR'
+                        });
+                    }
+                },
+
+                trackShopeeClick(product) {
+                    if (typeof fbq !== 'undefined') {
+                        fbq('trackCustom', 'ShopeeClick', {
+                            content_ids: [product.id],
+                            content_name: product.name,
+                            value: product.price,
+                            currency: 'IDR'
+                        });
+                    }
+                },
+
+                trackDetailClick(product) {
+                    if (typeof fbq !== 'undefined') {
+                        fbq('trackCustom', 'DetailClick', {
+                            content_ids: [product.id],
+                            content_name: product.name,
+                            value: product.price,
+                            currency: 'IDR'
+                        });
+                    }
+                },
+
+                // 🔥 WHATSAPP
+                getWhatsappLink(productName) {
+                    const phoneNumber = '6285241800852';
+                    const message = `Bismillah kak, saya mau pesan ${productName}. Masih ready?`;
+                    return `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+                },
+
+                // 🔥 MODAL
+                openModal(product) {
+                    this.selectedProduct = product;
+                    this.activeImageIndex = 0;
+                    this.startSlide();
+
+                    const modal = new bootstrap.Modal(document.getElementById('productModal'));
+                    modal.show();
+                },
+
+                nextImage() {
+                    this.activeImageIndex = (this.activeImageIndex + 1) % this.allImages.length;
+                },
+
+                prevImage() {
+                    this.activeImageIndex = (this.activeImageIndex - 1 + this.allImages.length) % this.allImages
+                        .length;
+                },
+
+                startSlide() {
+                    this.slideInterval = setInterval(() => {
+                        this.nextImage();
+                    }, 5000);
+                },
+
+                stopSlide() {
+                    clearInterval(this.slideInterval);
+                },
+
+                // 🔥 FETCH DATA
+                async fetchProducts() {
+                    let url = "{{route('product.index')}}";
+
+                    const featured = await fetch(`${url}?is_featured=1`).then(res => res.json());
+                    const others = await fetch(`${url}?is_featured=0`).then(res => res.json());
+
+                    this.featuredProducts = featured;
+                    this.otherProducts = others;
+
+                    // ambil kategori unik
+                    const allProducts = [...featured, ...others];
+                    const uniqueCategories = {};
+
+                    allProducts.forEach(p => {
+                        uniqueCategories[p.category.id] = p.category;
+                    });
+
+                    this.categories = Object.values(uniqueCategories);
+                },
+
+                // 🔥 HELPER
+                getImageUrl(path) {
+                    if (!path) return '/assets/no-image.png';
+                    return `/storage/${path}`;
+                },
+
+                getFile(path) {
+                    return path ? `${path}` : '';
+                },
+
+                formatRupiah(value) {
+                    const number = Number(value);
+                    if (isNaN(number)) return value;
+                    return 'Rp ' + number.toLocaleString('id-ID');
+                },
+                getWhatsappLinkSeragam() {
+                    const phoneNumber = '6285241800852'; // ganti dengan nomor WA kamu tanpa +
+                    const message =
+                        `Bismillah, saya ingin seragam untuk keluarga / komunitas. Bagaimana caranya?`;
+                    return `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+                },
+
+
+                trackSeragamClick() {
+                    if (typeof fbq !== 'undefined') {
+                        fbq('trackCustom', 'SeragamClick');
+                    }
+                },
+                trackSeragamClickWA() {
+                    if (typeof fbq !== 'undefined') {
+                        fbq('trackCustom', 'SeragamClickWA');
+                    }
+                },
+                trackClickWaAdmin() {
+                    if (typeof fbq !== 'undefined') {
+                        fbq('trackCustom', 'WaAdminClick');
+                    }
+                },
+                trackClickIg() {
+                    if (typeof fbq !== 'undefined') {
+                        fbq('trackCustom', 'IgClick');
+                    }
+                },
+                trackClickTiktok() {
+                    if (typeof fbq !== 'undefined') {
+                        fbq('trackCustom', 'TiktokClick');
+                    }
+                },
+
+            },
+
+            beforeUnmount() {
+                this.stopSlide();
             }
-        },
 
-        mounted() {
-            this.fetchProducts();
-        },
-
-        computed: {
-            availableSizes() {
-                return this.selectedProduct.stocks?.filter(
-                    item => item.stock > 0
-                ) ?? []
-            },
-            filteredProducts() {
-                let all = [...this.featuredProducts, ...this.otherProducts];
-
-                // 🔥 PRIORITAS: kalau mode HABIS
-                if (this.stockFilter === 'out') {
-                    return all.filter(p => p.is_habis);
-                }
-
-                // mode normal
-                if (this.selectedCategory) {
-                    all = all.filter(p => p.category.id === this.selectedCategory);
-                }
-
-                // hanya tampil yang tersedia
-                all = all.filter(p => !p.is_habis);
-
-                return all;
-            },
-
-            visibleProducts() {
-                return this.filteredProducts.slice(0, this.visibleCount);
-            },
-
-            allImages() {
-                if (!this.selectedProduct) return [];
-                const main = this.selectedProduct.image ? [this.selectedProduct.image] : [];
-                const others = this.selectedProduct.images?.map(img => img.image) || [];
-                return main.concat(others);
-            },
-
-            activeImage() {
-                return this.allImages[this.activeImageIndex] || '';
-            }
-        },
-
-        methods: {
-            getDiscountPercent(product) {
-                if (product.category?.name.toLowerCase() === 'koko' || product.category?.name.toLowerCase() ===
-                    'kurta') {
-                    return 10;
-                }
-                if (product.category?.name.toLowerCase() === 'celana' || product.category?.name
-                    .toLowerCase() === 'jacket') {
-                    return 10;
-                }
-
-                return 5;
-            },
-
-
-            getDiscountPrice(product) {
-                // console.table(product)
-                let diskon = this.getDiscountPercent(product);
-                // if (product.price == 269000) {
-                //     return 169000;
-                // }
-                // if (product.price == 294000) {
-                //     return 179000;
-                // }
-                // if (product.price == 289000) {
-                //     return 219000;
-                // }
-                // if (product.name == "Baraka Long") {
-                //     return 179000;
-                // }
-                // if (product.name == "Elbara Long") {
-                //     return 179000;
-                // }
-                // if (product.name == "Khura Long") {
-                //     return 179000;
-                // }
-
-                // if (product.name == "Khura") {
-                //     return 169000;
-                // }
-
-
-                return product.price - (product.price * diskon / 100);
-
-            },
-            changeStock(type) {
-                this.stockFilter = type;
-                this.selectedCategory = null; // 🔥 reset kategori
-            },
-            // 🔥 FILTER
-            changeCategory(catId) {
-                this.stockFilter = 'available'
-                this.selectedCategory = catId;
-                this.visibleCount = 500; // reset load more
-            },
-
-            loadMore() {
-                this.visibleCount += 500;
-            },
-
-            // 🔥 TRACKING
-            trackWhatsAppClick(product) {
-                if (typeof fbq !== 'undefined') {
-                    fbq('track', 'InitiateCheckout', {
-                        content_ids: [product.id],
-                        content_name: product.name,
-                        value: product.price,
-                        currency: 'IDR'
-                    });
-                }
-            },
-
-            trackShopeeClick(product) {
-                if (typeof fbq !== 'undefined') {
-                    fbq('trackCustom', 'ShopeeClick', {
-                        content_ids: [product.id],
-                        content_name: product.name,
-                        value: product.price,
-                        currency: 'IDR'
-                    });
-                }
-            },
-
-            trackDetailClick(product) {
-                if (typeof fbq !== 'undefined') {
-                    fbq('trackCustom', 'DetailClick', {
-                        content_ids: [product.id],
-                        content_name: product.name,
-                        value: product.price,
-                        currency: 'IDR'
-                    });
-                }
-            },
-
-            // 🔥 WHATSAPP
-            getWhatsappLink(productName) {
-                const phoneNumber = '6285241800852';
-                const message = `Bismillah kak, saya mau pesan ${productName}. Masih ready?`;
-                return `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
-            },
-
-            // 🔥 MODAL
-            openModal(product) {
-                this.selectedProduct = product;
-                this.activeImageIndex = 0;
-                this.startSlide();
-
-                const modal = new bootstrap.Modal(document.getElementById('productModal'));
-                modal.show();
-            },
-
-            nextImage() {
-                this.activeImageIndex = (this.activeImageIndex + 1) % this.allImages.length;
-            },
-
-            prevImage() {
-                this.activeImageIndex = (this.activeImageIndex - 1 + this.allImages.length) % this.allImages
-                    .length;
-            },
-
-            startSlide() {
-                this.slideInterval = setInterval(() => {
-                    this.nextImage();
-                }, 5000);
-            },
-
-            stopSlide() {
-                clearInterval(this.slideInterval);
-            },
-
-            // 🔥 FETCH DATA
-            async fetchProducts() {
-                let url = "{{route('product.index')}}";
-
-                const featured = await fetch(`${url}?is_featured=1`).then(res => res.json());
-                const others = await fetch(`${url}?is_featured=0`).then(res => res.json());
-
-                this.featuredProducts = featured;
-                this.otherProducts = others;
-
-                // ambil kategori unik
-                const allProducts = [...featured, ...others];
-                const uniqueCategories = {};
-
-                allProducts.forEach(p => {
-                    uniqueCategories[p.category.id] = p.category;
-                });
-
-                this.categories = Object.values(uniqueCategories);
-            },
-
-            // 🔥 HELPER
-            getImageUrl(path) {
-                if (!path) return '/assets/no-image.png';
-                return `/storage/${path}`;
-            },
-
-            getFile(path) {
-                return path ? `${path}` : '';
-            },
-
-            formatRupiah(value) {
-                const number = Number(value);
-                if (isNaN(number)) return value;
-                return 'Rp ' + number.toLocaleString('id-ID');
-            },
-            getWhatsappLinkSeragam() {
-                const phoneNumber = '6285241800852'; // ganti dengan nomor WA kamu tanpa +
-                const message =
-                    `Bismillah, saya ingin seragam untuk keluarga / komunitas. Bagaimana caranya?`;
-                return `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
-            },
-
-
-            trackSeragamClick() {
-                if (typeof fbq !== 'undefined') {
-                    fbq('trackCustom', 'SeragamClick');
-                }
-            },
-            trackSeragamClickWA() {
-                if (typeof fbq !== 'undefined') {
-                    fbq('trackCustom', 'SeragamClickWA');
-                }
-            },
-            trackClickWaAdmin() {
-                if (typeof fbq !== 'undefined') {
-                    fbq('trackCustom', 'WaAdminClick');
-                }
-            },
-            trackClickIg() {
-                if (typeof fbq !== 'undefined') {
-                    fbq('trackCustom', 'IgClick');
-                }
-            },
-            trackClickTiktok() {
-                if (typeof fbq !== 'undefined') {
-                    fbq('trackCustom', 'TiktokClick');
-                }
-            },
-
-        },
-
-        beforeUnmount() {
-            this.stopSlide();
-        }
-
-    }).mount('#app');
+        }).mount('#app');
     </script>
 </body>
 

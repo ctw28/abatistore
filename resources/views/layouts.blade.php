@@ -393,165 +393,208 @@
     <!-- Script Global UI Header/Mobile Menu/Search -->
     <!-- Script Global Navigasi (Hamburger Menu & Search Mobile) -->
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const menuButton = document.querySelector('.menu');
-            const mobileMenu = document.querySelector('.mobile-menu');
-            const menuBackdrop = document.querySelector('.menu-backdrop');
-            const closeMenuButton = document.querySelector('.close-menu');
+    document.addEventListener('DOMContentLoaded', () => {
+        const menuButton = document.querySelector('.menu');
+        const mobileMenu = document.querySelector('.mobile-menu');
+        const menuBackdrop = document.querySelector('.menu-backdrop');
+        const closeMenuButton = document.querySelector('.close-menu');
 
-            function openMobileMenu() {
-                if (!mobileMenu || !menuBackdrop) return;
-                mobileMenu.classList.add('open');
-                menuBackdrop.classList.add('open');
-                document.body.classList.add('menu-open');
-                document.body.style.overflow = 'hidden';
-                menuButton?.setAttribute('aria-expanded', 'true');
+        function openMobileMenu() {
+            if (!mobileMenu || !menuBackdrop) return;
+            mobileMenu.classList.add('open');
+            menuBackdrop.classList.add('open');
+            document.body.classList.add('menu-open');
+            document.body.style.overflow = 'hidden';
+            menuButton?.setAttribute('aria-expanded', 'true');
+        }
+
+        function closeMobileMenu() {
+            if (!mobileMenu || !menuBackdrop) return;
+            mobileMenu.classList.remove('open');
+            menuBackdrop.classList.remove('open');
+            document.body.classList.remove('menu-open');
+            document.body.style.overflow = '';
+            menuButton?.setAttribute('aria-expanded', 'false');
+        }
+
+        menuButton?.addEventListener('click', openMobileMenu);
+        closeMenuButton?.addEventListener('click', closeMobileMenu);
+        menuBackdrop?.addEventListener('click', closeMobileMenu);
+
+        mobileMenu?.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', closeMobileMenu);
+        });
+
+        // Mobile Search Toggle
+        const searchButton = document.querySelector('.mobile-search-toggle');
+        const searchPanel = document.querySelector('.mobile-search-panel');
+        const searchInput = document.querySelector('#mobileSearchInput');
+
+        function setMobileSearch(open) {
+            if (!searchPanel) return;
+            searchPanel.classList.toggle('open', open);
+            searchPanel.setAttribute('aria-hidden', String(!open));
+            searchButton?.setAttribute('aria-expanded', String(open));
+            if (open) setTimeout(() => searchInput?.focus(), 100);
+        }
+
+        searchButton?.addEventListener('click', () => {
+            const isOpen = searchPanel?.classList.contains('open');
+            setMobileSearch(!isOpen);
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                closeMobileMenu();
+                setMobileSearch(false);
+            }
+        });
+
+
+        document.addEventListener('click', function(event) {
+            const opener = event.target.closest('[data-open-modal]');
+            const closer = event.target.closest('[data-close-modal]');
+
+            if (opener) {
+                const modal = document.getElementById(
+                    opener.dataset.openModal
+                );
+
+                if (modal) {
+                    modal.classList.add('is-open');
+                    modal.setAttribute('aria-hidden', 'false');
+                    document.body.style.overflow = 'hidden';
+                }
             }
 
-            function closeMobileMenu() {
-                if (!mobileMenu || !menuBackdrop) return;
-                mobileMenu.classList.remove('open');
-                menuBackdrop.classList.remove('open');
-                document.body.classList.remove('menu-open');
-                document.body.style.overflow = '';
-                menuButton?.setAttribute('aria-expanded', 'false');
-            }
+            if (closer) {
+                const modal = closer.closest('.info-modal');
 
-            menuButton?.addEventListener('click', openMobileMenu);
-            closeMenuButton?.addEventListener('click', closeMobileMenu);
-            menuBackdrop?.addEventListener('click', closeMobileMenu);
-
-            mobileMenu?.querySelectorAll('a').forEach(link => {
-                link.addEventListener('click', closeMobileMenu);
-            });
-
-            // Mobile Search Toggle
-            const searchButton = document.querySelector('.mobile-search-toggle');
-            const searchPanel = document.querySelector('.mobile-search-panel');
-            const searchInput = document.querySelector('#mobileSearchInput');
-
-            function setMobileSearch(open) {
-                if (!searchPanel) return;
-                searchPanel.classList.toggle('open', open);
-                searchPanel.setAttribute('aria-hidden', String(!open));
-                searchButton?.setAttribute('aria-expanded', String(open));
-                if (open) setTimeout(() => searchInput?.focus(), 100);
-            }
-
-            searchButton?.addEventListener('click', () => {
-                const isOpen = searchPanel?.classList.contains('open');
-                setMobileSearch(!isOpen);
-            });
-
-            document.addEventListener('keydown', event => {
-                if (event.key === 'Escape') {
-                    closeMobileMenu();
-                    setMobileSearch(false);
-                }
-            });
-
-
-            document.addEventListener('click', function(event) {
-                const opener = event.target.closest('[data-open-modal]');
-                const closer = event.target.closest('[data-close-modal]');
-
-                if (opener) {
-                    const modal = document.getElementById(
-                        opener.dataset.openModal
-                    );
-
-                    if (modal) {
-                        modal.classList.add('is-open');
-                        modal.setAttribute('aria-hidden', 'false');
-                        document.body.style.overflow = 'hidden';
-                    }
-                }
-
-                if (closer) {
-                    const modal = closer.closest('.info-modal');
-
-                    if (modal) {
-                        modal.classList.remove('is-open');
-                        modal.setAttribute('aria-hidden', 'true');
-                        document.body.style.overflow = '';
-                    }
-                }
-            });
-
-            document.addEventListener('keydown', function(event) {
-                if (event.key === 'Escape') {
-                    document.querySelectorAll('.info-modal.is-open')
-                        .forEach(function(modal) {
-                            modal.classList.remove('is-open');
-                            modal.setAttribute('aria-hidden', 'true');
-                        });
-
+                if (modal) {
+                    modal.classList.remove('is-open');
+                    modal.setAttribute('aria-hidden', 'true');
                     document.body.style.overflow = '';
                 }
-            });
-
+            }
         });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.info-modal.is-open')
+                    .forEach(function(modal) {
+                        modal.classList.remove('is-open');
+                        modal.setAttribute('aria-hidden', 'true');
+                    });
+
+                document.body.style.overflow = '';
+            }
+        });
+
+    });
     </script>
 
     <script>
-        // Aturan diskon global Abati Store
+    // Aturan diskon global Abati Store
 
-        window.getDiscountPercent = function(product) {
-            const category = String(
-                    product?.category?.name ||
-                    product?.category?.slug ||
-                    product?.category_name ||
-                    product?.category_slug ||
-                    ''
-                )
-                .toLowerCase()
-                .replace(/[-_]/g, ' ')
-                .trim();
 
-            // Aturan diskon berdasarkan jenis produk
-            const discountRules = [{
-                    keywords: ['koko', 'baju koko'],
-                    percent: 10
-                },
-                {
-                    keywords: ['jaket', 'bomber'],
-                    percent: 7
-                },
-                {
-                    keywords: ['jubah'],
-                    percent: 7
-                },
-                {
-                    keywords: ['kurta'],
-                    percent: 7
-                },
-                {
-                    keywords: ['kemeja'],
-                    percent: 10
-                },
-                {
-                    keywords: ['kaos', 'oversize'],
-                    percent: 2
-                },
-                {
-                    keywords: ['celana'],
-                    percent: 10
-                }
-            ];
+    window.getDiscountPercent = function(product) {
+        const normalize = value => String(value || '')
+            .toLowerCase()
+            .replace(/[-_]/g, ' ')
+            .trim();
 
-            const rule = discountRules.find(item =>
-                item.keywords.some(keyword => category.includes(keyword))
-            );
+        const productName = normalize(product?.name);
 
-            return rule ? rule.percent : 7;
-        };
+        const category = normalize(
+            product?.category?.name ||
+            product?.category?.slug ||
+            product?.category_name ||
+            product?.category_slug ||
+            ''
+        );
 
-        window.getDiscountPrice = function(product) {
-            const price = Number(product?.price || 0);
-            const discount = window.getDiscountPercent(product);
+        // Aturan diskon berdasarkan nama produk
+        const productDiscountRules = [{
+                keywords: ['koko special'],
+                percent: 15
+            },
+            {
+                keywords: ['uthman'],
+                percent: 10
+            }
+        ];
 
-            return Math.round(price * (1 - discount / 100));
-        };
+        // Aturan diskon berdasarkan harga
+        const priceDiscountRules = [{
+            prices: [294000, 269000],
+            percent: 12
+        }];
+
+        // Aturan diskon berdasarkan kategori
+        const categoryDiscountRules = [{
+                keywords: ['koko', 'baju koko'],
+                percent: 10
+            },
+            {
+                keywords: ['jaket', 'bomber'],
+                percent: 7
+            },
+            {
+                keywords: ['jubah'],
+                percent: 7
+            },
+            {
+                keywords: ['kurta'],
+                percent: 7
+            },
+            {
+                keywords: ['kemeja'],
+                percent: 10
+            },
+            {
+                keywords: ['kaos', 'oversize'],
+                percent: 2
+            },
+            {
+                keywords: ['celana'],
+                percent: 10
+            }
+        ];
+
+        // 1. Prioritas nama produk
+        const productRule = productDiscountRules.find(item =>
+            item.keywords.some(keyword => productName.includes(keyword))
+        );
+
+        if (productRule) return productRule.percent;
+
+        // 2. Prioritas harga produk
+        const price = Number(product?.price);
+
+        const priceRule = priceDiscountRules.find(item =>
+            item.prices.includes(price)
+        );
+
+        if (priceRule) return priceRule.percent;
+
+        // 3. Prioritas kategori
+        const categoryRule = categoryDiscountRules.find(item =>
+            item.keywords.some(keyword => category.includes(keyword))
+        );
+
+        if (categoryRule) return categoryRule.percent;
+
+        // 4. Diskon default
+        return 7;
+    };
+
+
+    window.getDiscountPrice = function(product) {
+        const price = Number(product?.price || 0);
+        const discount = window.getDiscountPercent(product);
+
+        return Math.round(price * (1 - discount / 100));
+    };
     </script>
 
     @stack('scripts')

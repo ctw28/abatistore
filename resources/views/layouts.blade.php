@@ -511,7 +511,7 @@
                 .trim();
 
             const productName = normalize(product?.name);
-
+            console.log('Product Name:', productName);
             const category = normalize(
                 product?.category?.name ||
                 product?.category?.slug ||

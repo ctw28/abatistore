@@ -464,7 +464,7 @@ $seoUrl = route('produk.detail', ['slug' => $productSlug]);
                         <del>@{{ formatRupiah(product.price) }}</del>
 
                         <span class="pd-discount-small">
-                            -@{{ getDiscountLabel(product) }}%
+                            -@{{ getDiscountLabel(product) }}
                         </span>
                     </div>
 

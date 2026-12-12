@@ -525,13 +525,13 @@
 
             // 1. DISKON BERDASARKAN NAMA PRODUK
             const productDiscountRules = [{
-                    keywords: ['koko special', 'koko spesial'],
-                    percent: 15
+                    keywords: ['Radyan Long'],
+                    percent: [12, 5]
                 },
-                {
-                    keywords: ['uthman'],
-                    percent: 10
-                }
+                // {
+                //     keywords: ['uthman'],
+                //     percent: 10
+                // }
             ];
 
 

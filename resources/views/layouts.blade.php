@@ -525,7 +525,7 @@
 
             // 1. DISKON BERDASARKAN NAMA PRODUK
             const productDiscountRules = [{
-                    keywords: ['Radyan Long'],
+                    keywords: ['radyan long'],
                     percent: [12, 5]
                 },
                 // {

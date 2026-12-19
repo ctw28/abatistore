@@ -528,10 +528,10 @@
                     keywords: ['radyan long'],
                     percent: [12, 5]
                 },
-                // {
-                //     keywords: ['uthman'],
-                //     percent: 10
-                // }
+                {
+                    keywords: ['marza', 'marza long', 'fattah dark brown', 'fattah dark brown long'],
+                    percent: [5]
+                }
             ];
 
 

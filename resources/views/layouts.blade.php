@@ -538,11 +538,11 @@
             // 2. DISKON BERDASARKAN HARGA
             const priceDiscountRules = [{
                     prices: [294000, 269000],
-                    percent: [12, 5]
+                    percent: [10, 3]
                 },
                 {
                     prices: [329000, 299000],
-                    percent: [12]
+                    percent: [10]
                 }
             ];
 
